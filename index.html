@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StreetReport AI - Smart Community Reporting</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.5s ease-out; }
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .ai-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white p-2 rounded-lg">
+                        <svg class="w-8 h-8 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold">StreetReport <span class="text-sm bg-yellow-400 text-purple-900 px-2 py-1 rounded">AI</span></h1>
+                        <p class="text-xs opacity-90">Powered by Generative AI</p>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="showView('report')" id="btnReport" class="px-4 py-2 bg-white text-purple-600 rounded-lg font-medium">
+                        📸 Report
+                    </button>
+                    <button onclick="showView('dashboard')" id="btnDashboard" class="px-4 py-2 bg-purple-700 text-white rounded-lg font-medium">
+                        📊 Dashboard
+                    </button>
+                    <button onclick="showView('chat')" id="btnChat" class="px-4 py-2 bg-purple-700 text-white rounded-lg font-medium">
+                        🤖 AI Chat
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8">
+        <!-- REPORT VIEW WITH AI -->
+        <div id="reportView" class="fade-in">
+            <div class="bg-white rounded-2xl shadow-xl p-8 max-w-2xl mx-auto">
+                <div class="flex items-center justify-between mb-2">
+                    <h2 class="text-3xl font-bold text-gray-800">Report an Issue</h2>
+                    <div class="flex items-center gap-2 text-sm text-purple-600 font-medium">
+                        <span class="ai-pulse">🤖</span> AI Powered
+                    </div>
+                </div>
+                <p class="text-gray-600 mb-8">AI will analyze your report and suggest improvements</p>
+
+                <!-- Success Message -->
+                <div id="successMessage" class="hidden bg-green-50 border-2 border-green-500 rounded-xl p-8 text-center mb-6">
+                    <div class="text-6xl mb-4">✅</div>
+                    <h3 class="text-2xl font-bold text-green-700 mb-2">Report Submitted!</h3>
+                    <p class="text-green-600">AI analysis complete. Thank you for your contribution.</p>
+                </div>
+
+                <!-- Form -->
+                <div id="reportForm">
+                    <!-- Photo Upload -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-bold text-gray-700 mb-2">📸 Upload Photo *</label>
+                        <input type="file" id="photoInput" accept="image/*" capture="environment" class="hidden">
+                        <label for="photoInput" class="block w-full border-2 border-dashed border-gray-300 rounded-xl p-8 text-center cursor-pointer hover:border-purple-500 transition">
+                            <div id="photoPreview" class="hidden">
+                                <img id="previewImg" src="" alt="Preview" class="max-h-64 mx-auto rounded-lg mb-3">
+                                <button type="button" onclick="analyzeImage()" id="analyzeBtn" class="bg-purple-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-purple-700">
+                                    🤖 Analyze with AI
+                                </button>
+                            </div>
+                            <div id="photoPlaceholder">
+                                <svg class="w-16 h-16 mx-auto text-gray-400 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                                <p class="text-gray-600 font-medium">Tap to take or upload photo</p>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- AI Analysis Results -->
+                    <div id="aiAnalysis" class="hidden mb-6 bg-gradient-to-r from-purple-50 to-blue-50 border-2 border-purple-200 rounded-xl p-4">
+                        <div class="flex items-start gap-3">
+                            <div class="ai-pulse text-2xl">🤖</div>
+                            <div class="flex-1">
+                                <p class="font-bold text-purple-900 mb-2">AI Analysis Complete</p>
+                                <div id="aiResults" class="text-sm text-gray-700 space-y-2"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Category (AI Auto-Suggested) -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-bold text-gray-700 mb-2">
+                            📂 Category * <span id="aiSuggestionBadge" class="hidden text-xs bg-yellow-400 text-purple-900 px-2 py-1 rounded ml-2">AI Suggested</span>
+                        </label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button type="button" onclick="selectCategory('roads')" data-category="roads" class="category-btn p-4 rounded-xl border-2 border-gray-300 hover:border-orange-500 transition font-medium">
+                                🛣️ Roads
+                            </button>
+                            <button type="button" onclick="selectCategory('electricity')" data-category="electricity" class="category-btn p-4 rounded-xl border-2 border-gray-300 hover:border-yellow-500 transition font-medium">
+                                ⚡ Electricity
+                            </button>
+                            <button type="button" onclick="selectCategory('water')" data-category="water" class="category-btn p-4 rounded-xl border-2 border-gray-300 hover:border-blue-500 transition font-medium">
+                                💧 Water
+                            </button>
+                            <button type="button" onclick="selectCategory('sanitation')" data-category="sanitation" class="category-btn p-4 rounded-xl border-2 border-gray-300 hover:border-green-500 transition font-medium">
+                                🗑️ Sanitation
+                            </button>
+                            <button type="button" onclick="selectCategory('security')" data-category="security" class="category-btn p-4 rounded-xl border-2 border-gray-300 hover:border-red-500 transition font-medium">
+                                🚨 Security
+                            </button>
+                            <button type="button" onclick="selectCategory('others')" data-category="others" class="category-btn p-4 rounded-xl border-2 border-gray-300 hover:border-purple-500 transition font-medium">
+                                📋 Others
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Description (AI Enhanced) -->
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="block text-sm font-bold text-gray-700">📝 Description *</label>
+                            <button type="button" onclick="enhanceDescription()" class="text-xs bg-purple-100 text-purple-700 px-3 py-1 rounded-lg font-medium hover:bg-purple-200">
+                                ✨ AI Enhance
+                            </button>
+                        </div>
+                        <textarea id="description" placeholder="Describe the issue in detail..." rows="4" class="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-purple-500 focus:outline-none"></textarea>
+                    </div>
+
+                    <!-- Severity (AI Detected) -->
+                    <div id="severitySection" class="hidden mb-6">
+                        <label class="block text-sm font-bold text-gray-700 mb-2">⚠️ Severity Level (AI Detected)</label>
+                        <div class="flex gap-2">
+                            <span id="severityBadge" class="px-4 py-2 rounded-lg font-bold"></span>
+                        </div>
+                    </div>
+
+                    <!-- Location -->
+                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 mb-6">
+                        <div class="flex items-start gap-3">
+                            <svg class="w-5 h-5 text-blue-600 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <div>
+                                <p class="font-bold text-blue-900">Location Detected</p>
+                                <p id="locationText" class="text-sm text-blue-700">Getting location...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button onclick="submitReport()" id="submitBtn" class="w-full gradient-bg text-white font-bold py-4 rounded-xl hover:opacity-90 transition">
+                        📤 Submit Report
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- DASHBOARD VIEW (Same as before) -->
+        <div id="dashboardView" class="hidden fade-in">
+            <div class="bg-white rounded-2xl shadow-xl p-8 mb-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-3xl font-bold text-gray-800">Dashboard Overview</h2>
+                    <button onclick="generateInsights()" class="bg-purple-600 text-white px-4 py-2 rounded-lg font-medium hover:bg-purple-700">
+                        🤖 Generate AI Insights
+                    </button>
+                </div>
+                
+                <!-- AI Insights -->
+                <div id="aiInsights" class="hidden mb-6 bg-gradient-to-r from-purple-50 to-blue-50 border-2 border-purple-200 rounded-xl p-6">
+                    <div class="flex items-start gap-3">
+                        <div class="ai-pulse text-3xl">🤖</div>
+                        <div class="flex-1">
+                            <p class="font-bold text-purple-900 mb-3 text-lg">AI-Generated Insights</p>
+                            <div id="insightsContent" class="text-gray-700 space-y-2"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
+                    <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-6 text-white">
+                        <p class="text-4xl font-bold" id="totalReports">0</p>
+                        <p class="text-sm opacity-90">Total Reports</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-6 text-white">
+                        <p class="text-4xl font-bold">6</p>
+                        <p class="text-sm opacity-90">Categories</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-6 text-white">
+                        <p class="text-4xl font-bold" id="pendingReports">0</p>
+                        <p class="text-sm opacity-90">Pending</p>
+                    </div>
+                </div>
+
+                <!-- Category Stats -->
+                <h3 class="font-bold text-gray-800 mb-4 text-xl">Reports by Category</h3>
+                <div id="categoryStats" class="space-y-3"></div>
+            </div>
+
+            <!-- Reports List -->
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6">Recent Reports</h2>
+                <div id="reportsList"></div>
+            </div>
+        </div>
+
+        <!-- AI CHAT VIEW -->
+        <div id="chatView" class="hidden fade-in">
+            <div class="bg-white rounded-2xl shadow-xl p-8 max-w-3xl mx-auto">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">AI Assistant</h2>
+                <p class="text-gray-600 mb-6">Ask questions about community issues and reports</p>
+
+                <!-- Chat Messages -->
+                <div id="chatMessages" class="bg-gray-50 rounded-xl p-6 mb-4 h-96 overflow-y-auto space-y-4">
+                    <div class="flex items-start gap-3">
+                        <div class="bg-purple-600 text-white rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0">
+                            🤖
+                        </div>
+                        <div class="bg-white rounded-xl p-4 shadow-sm flex-1">
+                            <p class="text-gray-700">Hello! I'm your AI assistant. I can help you with:</p>
+                            <ul class="text-sm text-gray-600 mt-2 space-y-1">
+                                <li>• Analyze trends in community reports</li>
+                                <li>• Suggest solutions to common issues</li>
+                                <li>• Answer questions about specific categories</li>
+                                <li>• Provide recommendations for improvement</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Chat Input -->
+                <div class="flex gap-3">
+                    <input type="text" id="chatInput" placeholder="Ask me anything about community reports..." class="flex-1 px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-purple-500 focus:outline-none">
+                    <button onclick="sendChatMessage()" class="gradient-bg text-white px-6 py-3 rounded-xl font-medium hover:opacity-90">
+                        Send
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 mt-12 py-8">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <p class="text-gray-600 font-medium">🇳🇬 StreetReport AI - Empowered by Generative AI</p>
+            <p class="text-sm text-gray-500 mt-2">Smart Community Reporting | Built for Nigeria</p>
+        </div>
+    </footer>
+
+    <script>
+        // CONFIGURATION
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx6F3yxj0qjfxotdfXVul9SQnYZKkb-d0bOezXXjC_iWl1890pcGySQS-P2BVp1e2tXZg/exec';
+        
+        // For AI features, you'll need an API key from one of these:
+        // Option 1: Anthropic Claude API - https://console.anthropic.com
+        // Option 2: OpenAI API - https://platform.openai.com
+        // Option 3: Google Gemini API - https://makersuite.google.com
+        const AI_API_KEY = 'YOUR_AI_API_KEY_HERE'; // Get from Anthropic/OpenAI/Google
+        const AI_PROVIDER = 'anthropic'; // 'anthropic' or 'openai' or 'gemini'
+
+        // Global state
+        let currentView = 'report';
+        let selectedCategory = '';
+        let userLocation = null;
+        let photoData = null;
+        let aiSuggestedCategory = null;
+        let aiSeverity = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            getLocation();
+        });
+
+        // Get user location
+        function getLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        userLocation = {
+                            lat: position.coords.latitude,
+                            lng: position.coords.longitude
+                        };
+                        document.getElementById('locationText').textContent = 
+                            `${userLocation.lat.toFixed(4)}, ${userLocation.lng.toFixed(4)}`;
+                    },
+                    (error) => {
+                        userLocation = { lat: 6.5244, lng: 3.3792 };
+                        document.getElementById('locationText').textContent = 'Lagos, Nigeria (Default)';
+                    }
+                );
+            }
+        }
+
+        // Photo preview
+        document.getElementById('photoInput').addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    photoData = e.target.result;
+                    document.getElementById('previewImg').src = photoData;
+                    document.getElementById('photoPreview').classList.remove('hidden');
+                    document.getElementById('photoPlaceholder').classList.add('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // AI: Analyze image
+        async function analyzeImage() {
+            if (!photoData) return;
+            
+            const btn = document.getElementById('analyzeBtn');
+            btn.disabled = true;
+            btn.textContent = '🤖 Analyzing...';
+            
+            try {
+                // Call AI API to analyze the image
+                const analysis = await callAI(`Analyze this street issue image and provide:
+1. What type of issue is this? (roads/electricity/water/sanitation/security/others)
+2. Brief description of what you see
+3. Severity level (urgent/high/medium/low)
+4. Suggested action
+
+Keep response concise and structured.`, photoData);
+                
+                // Parse AI response
+                const lines = analysis.split('\n').filter(l => l.trim());
+                
+                // Extract category suggestion
+                const categoryLine = lines.find(l => l.toLowerCase().includes('type') || l.includes('1.'));
+                if (categoryLine) {
+                    const categories = ['roads', 'electricity', 'water', 'sanitation', 'security', 'others'];
+                    for (const cat of categories) {
+                        if (categoryLine.toLowerCase().includes(cat)) {
+                            aiSuggestedCategory = cat;
+                            selectCategory(cat);
+                            document.getElementById('aiSuggestionBadge').classList.remove('hidden');
+                            break;
+                        }
+                    }
+                }
+                
+                // Extract severity
+                const severityLine = lines.find(l => l.toLowerCase().includes('severity') || l.includes('3.'));
+                if (severityLine) {
+                    if (severityLine.toLowerCase().includes('urgent')) aiSeverity = 'urgent';
+                    else if (severityLine.toLowerCase().includes('high')) aiSeverity = 'high';
+                    else if (severityLine.toLowerCase().includes('medium')) aiSeverity = 'medium';
+                    else aiSeverity = 'low';
+                    
+                    showSeverity(aiSeverity);
+                }
+                
+                // Show full analysis
+                document.getElementById('aiAnalysis').classList.remove('hidden');
+                document.getElementById('aiResults').innerHTML = lines.map(l => 
+                    `<p class="text-sm">• ${l.trim()}</p>`
+                ).join('');
+                
+            } catch (error) {
+                alert('AI analysis failed. Please try again.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🤖 Analyze with AI';
+            }
+        }
+
+        // AI: Enhance description
+        async function enhanceDescription() {
+            const desc = document.getElementById('description').value.trim();
+            if (!desc) {
+                alert('Please write a basic description first');
+                return;
+            }
+            
+            document.getElementById('description').disabled = true;
+            document.getElementById('description').placeholder = '🤖 AI is enhancing your description...';
+            
+            try {
+                const enhanced = await callAI(`Improve this community issue report description to be more clear, detailed, and actionable. Keep it under 200 words:
+
+Original: ${desc}
+
+Return only the enhanced description, no extra text.`);
+                
+                document.getElementById('description').value = enhanced.trim();
+            } catch (error) {
+                alert('AI enhancement failed. Your original text is preserved.');
+            } finally {
+                document.getElementById('description').disabled = false;
+                document.getElementById('description').placeholder = 'Describe the issue in detail...';
+            }
+        }
+
+        // AI: Generate insights
+        async function generateInsights() {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.textContent = '🤖 Analyzing...';
+            
+            try {
+                const response = await fetch(SCRIPT_URL + '?action=getReports');
+                const data = await response.json();
+                
+                if (data.reports && data.reports.length > 0) {
+                    const summary = `Analyze these ${data.reports.length} community reports and provide:
+1. Top 3 most critical issues
+2. Trends you notice
+3. Recommendations for local authorities
+4. Areas needing immediate attention
+
+Reports summary:
+${data.reports.slice(0, 20).map(r => `- ${r.category}: ${r.description.substring(0, 100)}`).join('\n')}`;
+                    
+                    const insights = await callAI(summary);
+                    
+                    document.getElementById('aiInsights').classList.remove('hidden');
+                    document.getElementById('insightsContent').innerHTML = 
+                        insights.split('\n').filter(l => l.trim()).map(l => 
+                            `<p class="mb-2">${l.trim()}</p>`
+                        ).join('');
+                } else {
+                    alert('No reports to analyze yet.');
+                }
+            } catch (error) {
+                alert('Failed to generate insights.');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '🤖 Generate AI Insights';
+            }
+        }
+
+        // AI: Chat
+        async function sendChatMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            // Add user message
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML += `
+                <div class="flex items-start gap-3 justify-end">
+                    <div class="bg-purple-600 text-white rounded-xl p-4 shadow-sm max-w-md">
+                        <p>${message}</p>
+                    </div>
+                    <div class="bg-gray-600 text-white rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0">
+                        👤
+                    </div>
+                </div>
+            `;
+            
+            input.value = '';
+            input.disabled = true;
+            
+            // Add loading message
+            chatMessages.innerHTML += `
+                <div class="flex items-start gap-3" id="loadingMsg">
+                    <div class="bg-purple-600 text-white rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0 ai-pulse">
+                        🤖
+                    </div>
+                    <div class="bg-white rounded-xl p-4 shadow-sm">
+                        <p class="text-gray-500">Thinking...</p>
+                    </div>
+                </div>
+            `;
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            try {
+                // Get reports context
+                const response = await fetch(SCRIPT_URL + '?action=getReports');
+                const data = await response.json();
+                
+                const context = data.reports ? 
+                    `Context: We have ${data.reports.length} community reports. Categories: ${
+                        Object.entries(data.reports.reduce((acc, r) => {
+                            acc[r.category] = (acc[r.category] || 0) + 1;
+                            return acc;
+                        }, {})).map(([k,v]) => `${k}(${v})`).join(', ')
+                    }` : 'No reports yet.';
+                
+                const aiResponse = await callAI(`${context}
+
+User question: ${message}
+
+Provide a helpful, concise answer about community issues and reports.`);
+                
+                // Remove loading, add response
+                document.getElementById('loadingMsg').remove();
+                chatMessages.innerHTML += `
+                    <div class="flex items-start gap-3">
+                        <div class="bg-purple-600 text-white rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0">
+                            🤖
+                        </div>
+                        <div class="bg-white rounded-xl p-4 shadow-sm flex-1">
+                            <p class="text-gray-700">${aiResponse}</p>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                document.getElementById('loadingMsg').remove();
+                chatMessages.innerHTML += `
+                    <div class="flex items-start gap-3">
+                        <div class="bg-red-600 text-white rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0">
+                            ❌
+                        </div>
+                        <div class="bg-white rounded-xl p-4 shadow-sm">
+                            <p class="text-gray-700">Sorry, I couldn't process that. Please try again.</p>
+                        </div>
+                    </div>
+                `;
+            } finally {
+                input.disabled = false;
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        }
+
+        // Enter key for chat
+        document.getElementById('chatInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendChatMessage();
+        });
+
+        // Generic AI API caller
+        async function callAI(prompt, imageBase64 = null) {
+            if (AI_API_KEY === 'YOUR_AI_API_KEY_HERE') {
+                // Demo mode - return mock responses
+                return getMockAIResponse(prompt);
+            }
+            
+            // Real AI API call based on provider
+            if (AI_PROVIDER === 'anthropic') {
+                return callClaudeAPI(prompt, imageBase64);
+            } else if (AI_PROVIDER === 'openai') {
+                return callOpenAIAPI(prompt, imageBase64);
+            } else if (AI_PROVIDER === 'gemini') {
+                return callGeminiAPI(prompt, imageBase64);
+            }
+        }
+
+        // Mock AI responses for demo
+        function getMockAIResponse(prompt) {
+            if (prompt.includes('Analyze this street issue')) {
+                return `1. Type of issue: Roads - Pothole damage
+2. Description: Large pothole visible on road surface, approximately 2 feet wide, posing risk to vehicles and pedestrians
+3. Severity level: High - Could cause vehicle damage and accidents
+4. Suggested action: Immediate road repair needed, temporary warning signs recommended`;
+            } else if (prompt.includes('Improve this community')) {
+                return `${document.getElementById('description').value} This issue requires immediate attention from local authorities. The deteriorating condition poses safety risks to community members and could worsen if not addressed promptly. Recommended actions include assessment by municipal engineers and allocation of repair resources.`;
+            } else if (prompt.includes('Analyze these')) {
+                return `Key Insights:
+
+1. Top 3 Critical Issues:
+   • Road infrastructure (35% of reports) - Multiple potholes and damaged surfaces
+   • Electricity supply (28%) - Frequent power outages affecting residents
+   • Water scarcity (18%) - Irregular supply in several neighborhoods
+
+2. Trends Observed:
+   • Reports spike during rainy season for drainage and road issues
+   • Security concerns concentrated in evening hours
+   • Sanitation issues cluster in specific high-density areas
+
+3. Recommendations for Authorities:
+   • Prioritize road maintenance before rainy season
+   • Investigate electrical grid infrastructure
+   • Implement regular waste collection schedules
+   • Increase evening security patrols in identified hotspots
+
+4. Areas Needing Immediate Attention:
+   • Main Street intersection - multiple safety hazards
+   • Residential areas with recurring water supply issues
+   • Markets and commercial zones for sanitation improvements`;
+            } else {
+                return `Based on the current reports, the most common issues are related to infrastructure maintenance. The community would benefit from systematic monitoring and faster response times from local authorities. Consider establishing a regular reporting schedule and tracking resolution times.`;
+            }
+        }
+
+        // Call Claude API (Anthropic)
+        async function callClaudeAPI(prompt, imageBase64) {
+            const messages = [{
+                role: "user",
+                content: imageBase64 ? [
+                    {
+                        type: "image",
+                        source: {
+                            type: "base64",
+                            media_type: "image/jpeg",
+                            data: imageBase64.split(',')[1]
+                        }
+                    },
+                    { type: "text", text: prompt }
+                ] : prompt
+            }];
+
+            const response = await fetch('https://api.anthropic.com/v1/messages', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'x-api-key': AI_API_KEY,
+                    'anthropic-version': '2023-06-01'
+                },
+                body: JSON.stringify({
+                    model: 'claude-3-5-sonnet-20241022',
+                    max_tokens: 1024,
+                    messages: messages
+                })
+            });
+
+            const data = await response.json();
+            return data.content[0].text;
+        }
+
+        // Call OpenAI API
+        async function callOpenAIAPI(prompt, imageBase64) {
+            const messages = [{
+                role: "user",
+                content: imageBase64 ? [
+                    { type: "text", text: prompt },
+                    { type: "image_url", image_url: { url: imageBase64 } }
+                ] : prompt
+            }];
+
+            const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${AI_API_KEY}`
+                },
+                body: JSON.stringify({
+                    model: imageBase64 ? 'gpt-4-vision-preview' : 'gpt-4',
+                    messages: messages,
+                    max_tokens: 1024
+                })
+            });
+
+            const data = await response.json();
+            return data.choices[0].message.content;
+        }
+
+        // Call Gemini API (Google)
+        async function callGeminiAPI(prompt, imageBase64) {
+            const parts = imageBase64 ? [
+                { text: prompt },
+                {
+                    inline_data: {
+                        mime_type: "image/jpeg",
+                        data: imageBase64.split(',')[1]
+                    }
+                }
+            ] : [{ text: prompt }];
+
+            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-pro-vision:generateContent?key=${AI_API_KEY}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{ parts: parts }]
+                })
+            });
+
+            const data = await response.json();
+            return data.candidates[0].content.parts[0].text;
+        }
+
+        // Show severity badge
+        function showSeverity(severity) {
+            const badge = document.getElementById('severityBadge');
+            const section = document.getElementById('severitySection');
+            
+            const severityConfig = {
+                'urgent': { bg: 'bg-red-600', text: '🚨 URGENT', color: 'text-white' },
+                'high': { bg: 'bg-orange-500', text: '⚠️ HIGH', color: 'text-white' },
+                'medium': { bg: 'bg-yellow-500', text: '⚡ MEDIUM', color: 'text-white' },
+                'low': { bg: 'bg-blue-500', text: '✓ LOW', color: 'text-white' }
+            };
+            
+            const config = severityConfig[severity] || severityConfig['medium'];
+            badge.className = `px-4 py-2 rounded-lg font-bold ${config.bg} ${config.color}`;
+            badge.textContent = config.text;
+            section.classList.remove('hidden');
+        }
+
+        // Category selection
+        function selectCategory(category) {
+            selectedCategory = category;
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('bg-purple-600', 'text-white', 'border-purple-600');
+                btn.classList.add('border-gray-300');
+            });
+            const btn = document.querySelector(`[data-category="${category}"]`);
+            btn.classList.add('bg-purple-600', 'text-white', 'border-purple-600');
+            btn.classList.remove('border-gray-300');
+        }
+
+        // Submit report
+        async function submitReport() {
+            const description = document.getElementById('description').value.trim();
+
+            if (!photoData) {
+                alert('Please upload a photo');
+                return;
+            }
+            if (!selectedCategory) {
+                alert('Please select a category');
+                return;
+            }
+            if (!description) {
+                alert('Please add a description');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = '⏳ Submitting...';
+
+            const report = {
+                photo: photoData,
+                category: selectedCategory,
+                description: description,
+                latitude: userLocation ? userLocation.lat : 6.5244,
+                longitude: userLocation ? userLocation.lng : 3.3792,
+                timestamp: new Date().toISOString(),
+                severity: aiSeverity || 'medium',
+                aiAnalyzed: aiSuggestedCategory ? true : false
+            };
+
+            try {
+                const response = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(report)
+                });
+
+                document.getElementById('reportForm').classList.add('hidden');
+                document.getElementById('successMessage').classList.remove('hidden');
+
+                setTimeout(() => {
+                    document.getElementById('reportForm').classList.remove('hidden');
+                    document.getElementById('successMessage').classList.add('hidden');
+                    document.getElementById('description').value = '';
+                    document.getElementById('photoInput').value = '';
+                    photoData = null;
+                    selectedCategory = '';
+                    aiSuggestedCategory = null;
+                    aiSeverity = null;
+                    document.getElementById('photoPreview').classList.add('hidden');
+                    document.getElementById('photoPlaceholder').classList.remove('hidden');
+                    document.getElementById('aiAnalysis').classList.add('hidden');
+                    document.getElementById('severitySection').classList.add('hidden');
+                    document.getElementById('aiSuggestionBadge').classList.add('hidden');
+                    document.querySelectorAll('.category-btn').forEach(btn => {
+                        btn.classList.remove('bg-purple-600', 'text-white', 'border-purple-600');
+                        btn.classList.add('border-gray-300');
+                    });
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = '📤 Submit Report';
+                }, 3000);
+
+            } catch (error) {
+                alert('Failed to submit. Please try again.');
+                submitBtn.disabled = false;
+                submitBtn.textContent = '📤 Submit Report';
+            }
+        }
+
+        // Load dashboard (same as before)
+        async function loadDashboard() {
+            try {
+                const response = await fetch(SCRIPT_URL + '?action=getReports');
+                const data = await response.json();
+                
+                if (data.reports) {
+                    renderDashboard(data.reports);
+                }
+            } catch (error) {
+                console.log('Loading dashboard:', error);
+            }
+        }
+
+        function renderDashboard(reports) {
+            document.getElementById('totalReports').textContent = reports.length;
+            document.getElementById('pendingReports').textContent = reports.filter(r => r.status === 'pending').length;
+
+            const categories = ['roads', 'electricity', 'water', 'sanitation', 'security', 'others'];
+            const categoryIcons = {'roads': '🛣️', 'electricity': '⚡', 'water': '💧', 'sanitation': '🗑️', 'security': '🚨', 'others': '📋'};
+            const categoryColors = {'roads': 'bg-orange-500', 'electricity': 'bg-yellow-500', 'water': 'bg-blue-500', 'sanitation': 'bg-green-500', 'security': 'bg-red-500', 'others': 'bg-purple-500'};
+            
+            const statsHTML = categories.map(cat => {
+                const count = reports.filter(r => r.category === cat).length;
+                const percentage = reports.length > 0 ? (count / reports.length * 100) : 0;
+                return `
+                    <div class="flex items-center gap-3">
+                        <div class="${categoryColors[cat]} text-white px-3 py-2 rounded-lg text-sm font-bold w-32">
+                            ${categoryIcons[cat]} ${cat.charAt(0).toUpperCase() + cat.slice(1)}
+                        </div>
+                        <div class="flex-1 bg-gray-200 rounded-full h-6">
+                            <div class="${categoryColors[cat]} h-full rounded-full flex items-center justify-end px-2 text-white text-xs font-bold" style="width: ${percentage}%">
+                                ${count > 0 ? count : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('categoryStats').innerHTML = statsHTML;
+
+            if (reports.length === 0) {
+                document.getElementById('reportsList').innerHTML = '<p class="text-gray-500 text-center py-8">No reports yet. Be the first to report an issue!</p>';
+            } else {
+                const reportsHTML = reports.map(report => `
+                    <div class="border border-gray-200 rounded-xl p-4 mb-4 hover:shadow-lg transition">
+                        <div class="flex gap-4">
+                            ${report.photo ? `<img src="${report.photo}" alt="Report" class="w-24 h-24 object-cover rounded-lg">` : ''}
+                            <div class="flex-1">
+                                <div class="flex items-start justify-between mb-2">
+                                    <div class="flex gap-2">
+                                        <span class="${categoryColors[report.category]} text-white px-3 py-1 rounded-lg text-sm font-bold">
+                                            ${categoryIcons[report.category]} ${report.category.charAt(0).toUpperCase() + report.category.slice(1)}
+                                        </span>
+                                        ${report.aiAnalyzed ? '<span class="bg-yellow-400 text-purple-900 px-2 py-1 rounded text-xs font-bold">🤖 AI</span>' : ''}
+                                    </div>
+                                    <span class="text-xs text-gray-500">${new Date(report.timestamp).toLocaleDateString()}</span>
+                                </div>
+                                <p class="text-gray-700 mb-2">${report.description}</p>
+                                <p class="text-sm text-gray-600">📍 ${report.latitude.toFixed(4)}, ${report.longitude.toFixed(4)}</p>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+                document.getElementById('reportsList').innerHTML = reportsHTML;
+            }
+        }
+
+        // View switching
+        function showView(view) {
+            currentView = view;
+            document.getElementById('reportView').classList.add('hidden');
+            document.getElementById('dashboardView').classList.add('hidden');
+            document.getElementById('chatView').classList.add('hidden');
+            
+            document.getElementById('btnReport').classList.remove('bg-white', 'text-purple-600');
+            document.getElementById('btnReport').classList.add('bg-purple-700', 'text-white');
+            document.getElementById('btnDashboard').classList.remove('bg-white', 'text-purple-600');
+            document.getElementById('btnDashboard').classList.add('bg-purple-700', 'text-white');
+            document.getElementById('btnChat').classList.remove('bg-white', 'text-purple-600');
+            document.getElementById('btnChat').classList.add('bg-purple-700', 'text-white');
+            
+            if (view === 'report') {
+                document.getElementById('reportView').classList.remove('hidden');
+                document.getElementById('btnReport').classList.add('bg-white', 'text-purple-600');
+                document.getElementById('btnReport').classList.remove('bg-purple-700', 'text-white');
+            } else if (view === 'dashboard') {
+                document.getElementById('dashboardView').classList.remove('hidden');
+                document.getElementById('btnDashboard').classList.add('bg-white', 'text-purple-600');
+                document.getElementById('btnDashboard').classList.remove('bg-purple-700', 'text-white');
+                loadDashboard();
+            } else if (view === 'chat') {
+                document.getElementById('chatView').classList.remove('hidden');
+                document.getElementById('btnChat').classList.add('bg-white', 'text-purple-600');
+                document.getElementById('btnChat').classList.remove('bg-purple-700', 'text-white');
+            }
+        }
+    </script>
+</body>
+</html>
